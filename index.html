@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập về nhà: Nucleic Acid và Gene - Thầy Lâm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'apricot-crush': '#F59E0B', // More vibrant like Tailwind Amber 500
+                    'soft-peach': '#FB923C',   // More vibrant like Tailwind Orange 400
+                    'dark-brown': '#44403C',     // Tailwind Stone 700
+                    'cream-bg': '#FEFBF6',
+                    'page-bg': '#FFF7ED',       // Tailwind Orange 50
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                },
+            }
+        }
+    }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            chtml: {
+                fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFF7ED; /* page-bg */
+            color: #44403C; /* dark-brown */
+        }
+        .playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-baloo {
+            font-family: 'Baloo 2', cursive;
+        }
+        .gradient-btn {
+            background-image: linear-gradient(to right, #FB923C, #F59E0B);
+        }
+        .tab-btn.active {
+            border-color: #F59E0B;
+            background-color: #F59E0B;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .splash-screen {
+            background: #F59E0B; /* apricot-crush */
+            background-image: 
+                url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm63 59c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zM34 90c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm56-76c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7z" fill="%23FFFFFF" fill-opacity="0.2" fill-rule="evenodd"/></svg>');
+        }
+        .ad-container {
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="text-text-dark">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen fixed inset-0 z-50 flex flex-col items-center justify-center text-white transition-opacity duration-1000">
+        <div id="ad-container" class="ad-container absolute top-4 right-4 bg-white p-2 rounded-lg shadow-2xl w-64">
+              <button id="close-ad-btn" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">&times;</button>
+              <img src="https://i.imgur.com/HHBbLpf.png" alt="Quảng cáo" class="w-full h-auto rounded">
+        </div>
+
+        <div class="text-center p-4">
+            <h1 class="font-baloo text-5xl md:text-7xl font-bold leading-tight tracking-wide">Khoa học Tự nhiên 9</h1>
+            <p class="playfair text-3xl mt-2 text-white">Bài tập về nhà: Nucleic Acid và Gene</p>
+            <p class="mt-4 text-lg text-cream-bg">Thầy Lâm</p>
+            <button id="start-btn" class="mt-12 px-8 py-3 text-lg font-semibold text-dark-brown bg-white rounded-full transform transition-all duration-300 hover:scale-105 hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-amber-200">
+                Vào học
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="container mx-auto p-4 md:p-8" style="display: none;">
+        <header class="text-center mb-8">
+            <h1 class="playfair text-3xl md:text-4xl font-bold text-apricot-crush">Khám Phá Thế Giới Di Truyền</h1>
+            <p class="text-lg mt-2">Cùng Thầy Lâm tìm hiểu những bí ẩn của DNA và Gene</p>
+        </header>
+
+        <!-- Tabs Navigation -->
+        <nav class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8">
+            <button class="tab-btn active px-4 py-2 font-semibold text-gray-700 bg-white border-2 border-transparent rounded-full transition-all duration-300 hover:border-apricot-crush" data-tab="intro">Giới thiệu</button>
+            <button class="tab-btn px-4 py-2 font-semibold text-gray-700 bg-white border-2 border-transparent rounded-full transition-all duration-300 hover:border-apricot-crush" data-tab="length">1. Chiều dài Gene</button>
+            <button class="tab-btn px-4 py-2 font-semibold text-gray-700 bg-white border-2 border-transparent rounded-full transition-all duration-300 hover:border-apricot-crush" data-tab="bonds">2. Các loại liên kết</button>
+            <button class="tab-btn px-4 py-2 font-semibold text-gray-700 bg-white border-2 border-transparent rounded-full transition-all duration-300 hover:border-apricot-crush" data-tab="dna-rna">3. ADN và ARN</button>
+            <button class="tab-btn px-4 py-2 font-semibold text-gray-700 bg-white border-2 border-transparent rounded-full transition-all duration-300 hover:border-apricot-crush" data-tab="test">Kiểm tra</button>
+        </nav>
+
+        <!-- Tabs Content -->
+        <div id="tabs-content" class="bg-white p-6 rounded-2xl shadow-lg">
+            <!-- Tab: Giới thiệu -->
+            <div id="intro" class="tab-content active prose max-w-none">
+                <h2 class="playfair text-apricot-crush">Lời chào từ Thầy Lâm!</h2>
+                <p>Các em học sinh thân mến,</p>
+                <p>Ngày xửa ngày xưa, trong vương quốc của sự sống, có một cuốn sách bí mật chứa đựng tất cả công thức tạo nên muôn loài. Cuốn sách đó không viết bằng giấy mực, mà được viết bằng một loại ngôn ngữ vô cùng đặc biệt, cuộn xoắn lại thành những sợi dài gọi là DNA. Mỗi chương trong cuốn sách là một "gene", kể một câu chuyện về màu mắt, hình dáng tóc, hay thậm chí là khả năng cảm nhận vị ngọt.</p>
+                <p>Hôm nay, thầy trò ta sẽ cùng nhau làm những nhà thám hiểm, lật mở từng trang của cuốn sách vĩ đại này. Chúng ta sẽ học cách "đo" chiều dài của một câu chuyện, "đếm" những mối liên kết bền chặt giữ các con chữ lại với nhau, và khám phá cách cuốn sách tự nhân bản và dịch mã để xây dựng nên cơ thể chúng ta. Hãy chuẩn bị tinh thần cho một cuộc phiêu lưu kỳ thú vào thế giới của Nucleic Acid và Gene nhé!</p>
+            </div>
+
+            <!-- Tab: Chiều dài Gene -->
+            <div id="length" class="tab-content">
+                <h2 class="playfair text-apricot-crush mb-4">1. Chiều dài của Gene</h2>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="prose max-w-none">
+                        <p>Giống như một sợi dây chuyền được kết từ nhiều hạt cườm, gen được tạo nên từ các hạt cườm tí hon gọi là nucleotide (nu). Để đo chiều dài của sợi dây chuyền này, ta chỉ cần biết số hạt và kích thước của mỗi hạt.</p>
+                        <p>Trong không gian, gen có cấu trúc xoắn kép, mỗi chu kỳ xoắn dài $34 \text{ Å}$ (angstrom) và gồm 10 cặp nu. Vì vậy, mỗi cặp nu sẽ chiếm một đoạn dài $3.4 \text{ Å}$. Gen có $N$ nucleotide, nghĩa là có $\frac{N}{2}$ cặp nu.</p>
+                        <h4 class="font-semibold">Công thức tính chiều dài Gene (L):</h4>
+                        <div class="bg-amber-50 p-4 rounded-lg text-center font-mono text-lg">
+                            $L = \frac{N}{2} \times 3.4 \text{ Å}$
+                        </div>
+                        <p class="mt-4"><strong>Ví dụ:</strong> Một gen có tổng số 3000 nu. Chiều dài của nó là bao nhiêu?</p>
+                        <p><em>Lời giải:</em> $L = \frac{3000}{2} \times 3.4 = 1500 \times 3.4 = 5100 \text{ Å}$.</p>
+                    </div>
+                    <div>
+                         <div class="bg-gray-100 p-4 rounded-lg">
+                             <h4 class="text-center font-semibold mb-2">Mô phỏng đo chiều dài</h4>
+                            <svg id="geneLengthSim" class="w-full" viewBox="0 0 400 200"></svg>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Các loại liên kết -->
+            <div id="bonds" class="tab-content">
+                 <h2 class="playfair text-apricot-crush mb-4">2. Các loại liên kết trong Gene</h2>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="prose max-w-none">
+                        <p>Để các con chữ trong "cuốn sách sự sống" không bị rời ra, chúng được gắn kết với nhau bằng những sợi dây vô hình nhưng vô cùng bền chặt. Có hai loại liên kết chính cần nhớ:</p>
+                        <ul>
+                            <li><strong>Liên kết Phosphodiester:</strong> Đây là liên kết rất bền, nối các nucleotide trên cùng một mạch đơn lại với nhau, tạo thành bộ xương sống vững chắc cho DNA. Giống như sợi chỉ xâu các hạt cườm lại vậy.</li>
+                            <li><strong>Liên kết Hydrogen:</strong> Đây là liên kết yếu hơn, nối hai mạch đơn lại với nhau theo nguyên tắc bổ sung: A liên kết với T bằng 2 liên kết, G liên kết với C bằng 3 liên kết. Tuy yếu nhưng số lượng lại rất lớn, giúp cấu trúc xoắn kép vừa ổn định, vừa linh hoạt.</li>
+                        </ul>
+                        <h4 class="font-semibold">Công thức tính tổng liên kết Hydrogen (H):</h4>
+                         <div class="bg-orange-50 p-4 rounded-lg text-center font-mono text-lg">
+                            $H = 2A + 3G$
+                        </div>
+                         <p class="mt-4"><strong>Ví dụ:</strong> Một gen có 600 nu loại A và 900 nu loại G. Tổng số liên kết hydrogen của gen này là bao nhiêu?</p>
+                        <p><em>Lời giải:</em> $H = (2 \times 600) + (3 \times 900) = 1200 + 2700 = 3900$ liên kết.</p>
+                    </div>
+                    <div>
+                         <div class="bg-gray-100 p-4 rounded-lg">
+                             <h4 class="text-center font-semibold mb-2">Mô phỏng liên kết</h4>
+                            <svg id="geneBondsSim" class="w-full" viewBox="0 0 300 200"></svg>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: ADN và ARN -->
+            <div id="dna-rna" class="tab-content">
+                 <h2 class="playfair text-apricot-crush mb-4">3. ADN và ARN - Hai người anh em</h2>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="prose max-w-none">
+                        <p>Nếu ADN là bản thiết kế gốc được cất giữ cẩn thận trong "thư viện" nhân tế bào, thì ARN chính là bản sao của thiết kế đó, được mang ra "công trường" tế bào chất để chỉ huy xây dựng nên các protein.</p>
+                        <p>Quá trình tạo ra bản sao này gọi là <strong>phiên mã</strong>. Một đoạn của ADN sẽ tháo xoắn, và một trong hai mạch sẽ được dùng làm khuôn để tổng hợp nên phân tử ARN theo nguyên tắc bổ sung (A-U, T-A, G-C, C-G).</p>
+                        <h4 class="font-semibold">Điểm khác biệt chính:</h4>
+                        <ul class="list-disc pl-5">
+                          <li><strong>Cấu trúc:</strong> ADN có 2 mạch, ARN chỉ có 1 mạch.</li>
+                          <li><strong>Đường:</strong> ADN chứa đường deoxyribose, ARN chứa đường ribose.</li>
+                          <li><strong>Base Nitric:</strong> ADN có A, T, G, C. ARN thay thế T bằng U (Uracil).</li>
+                        </ul>
+                    </div>
+                    <div>
+                         <div class="bg-gray-100 p-4 rounded-lg">
+                             <h4 class="text-center font-semibold mb-2">Mô phỏng quá trình phiên mã</h4>
+                            <svg id="dnaRnaSim" class="w-full" viewBox="0 0 400 250"></svg>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Kiểm tra -->
+            <div id="test" class="tab-content">
+                <h2 class="playfair text-apricot-crush mb-4">Kiểm tra kiến thức</h2>
+                <p class="mb-4">Giờ là lúc thử tài của các nhà thám hiểm! Hãy hoàn thành bài kiểm tra dưới đây để xem em đã khám phá được những gì nhé.</p>
+                <div class="w-full h-[600px] border-2 border-gray-200 rounded-lg overflow-hidden">
+                    <iframe src="https://hwsci9-20250919.netlify.app/" class="w-full h-full" frameborder="0"></iframe>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const startBtn = document.getElementById('start-btn');
+            const splashScreen = document.getElementById('splash-screen');
+            const mainContent = document.getElementById('main-content');
+            const closeAdBtn = document.getElementById('close-ad-btn');
+            const adContainer = document.getElementById('ad-container');
+            const colors = {
+                primary: '#F59E0B',
+                secondary: '#FB923C',
+                text: '#44403C'
+            };
+
+            // --- Splash Screen Logic ---
+            if (startBtn) {
+                startBtn.addEventListener('click', () => {
+                    if (splashScreen) {
+                       splashScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            splashScreen.style.display = 'none';
+                            if (mainContent) {
+                                mainContent.style.display = 'block';
+                            }
+                        }, 1000); // Match duration of transition
+                    }
+                });
+            }
+
+            if (closeAdBtn) {
+                closeAdBtn.addEventListener('click', (e) => {
+                     e.stopPropagation(); // Prevent triggering other events
+                     if (adContainer) {
+                        adContainer.style.opacity = '0';
+                        adContainer.style.transform = 'scale(0.8)';
+                        setTimeout(() => {
+                           adContainer.style.display = 'none';
+                        }, 500);
+                     }
+                });
+            }
+
+
+            // --- Tabs Logic ---
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.dataset.tab;
+
+                    // Deactivate all
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+
+                    // Activate clicked
+                    button.classList.add('active');
+                    const activeTab = document.getElementById(tabId);
+                    if (activeTab) {
+                        activeTab.classList.add('active');
+                    }
+                    
+                    // Trigger animation for the newly active tab
+                    if(tabId === 'length') startGeneLengthAnimation();
+                    if(tabId === 'bonds') startGeneBondsAnimation();
+                    if(tabId === 'dna-rna') startDnaRnaAnimation();
+                });
+            });
+
+            // --- SVG Animations ---
+            function createSvgElement(tag, attrs) {
+                const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+                for (let k in attrs) {
+                    el.setAttribute(k, attrs[k]);
+                }
+                return el;
+            }
+            
+            // 1. Gene Length Animation
+            function startGeneLengthAnimation() {
+                const svg = document.getElementById('geneLengthSim');
+                if (!svg) return;
+                svg.innerHTML = ''; // Clear previous animation
+                
+                const numPairs = 10;
+                const pairSpacing = 15;
+                const strandOffset = 30;
+                const startY = 20;
+
+                // Draw DNA ladder
+                const strand1 = createSvgElement('line', { x1: 150, y1: startY, x2: 150, y2: startY + numPairs * pairSpacing, stroke: colors.primary, 'stroke-width': 2 });
+                const strand2 = createSvgElement('line', { x1: 150 + strandOffset, y1: startY, x2: 150 + strandOffset, y2: startY + numPairs * pairSpacing, stroke: colors.primary, 'stroke-width': 2 });
+                svg.appendChild(strand1);
+                svg.appendChild(strand2);
+
+                for(let i = 0; i <= numPairs; i++) {
+                    const y = startY + i * pairSpacing;
+                    const rung = createSvgElement('line', { x1: 150, y1: y, x2: 150 + strandOffset, y2: y, stroke: colors.secondary, 'stroke-width': 1.5 });
+                    svg.appendChild(rung);
+                }
+
+                // Ruler and text
+                const ruler = createSvgElement('line', { x1: 220, y1: startY, x2: 220, y2: startY, stroke: colors.text, 'stroke-width': 2, 'stroke-dasharray': '4 2'});
+                const lengthText = createSvgElement('text', { x: 230, y: startY + 10, fill: colors.text, 'font-size': '14px', 'font-family': 'monospace' });
+                lengthText.textContent = 'L = 0 Å';
+                svg.appendChild(ruler);
+                svg.appendChild(lengthText);
+
+                let currentLength = 0;
+                const finalLength = startY + numPairs * pairSpacing;
+                const animation = setInterval(() => {
+                    currentLength += 2;
+                    if (currentLength > finalLength) {
+                        currentLength = finalLength;
+                        clearInterval(animation);
+                    }
+                    ruler.setAttribute('y2', currentLength);
+                    const nuCount = Math.floor((currentLength - startY) / pairSpacing) * 2;
+                    const angstroms = ((nuCount / 2) * 3.4).toFixed(1);
+                    lengthText.setAttribute('y', currentLength + 10);
+                    lengthText.textContent = `L = ${angstroms} Å`;
+                }, 50);
+            }
+
+            // 2. Gene Bonds Animation
+            function startGeneBondsAnimation() {
+                 const svg = document.getElementById('geneBondsSim');
+                 if (!svg) return;
+                 svg.innerHTML = '';
+                 const pairs = [
+                    { type: 'AT', y: 40 },
+                    { type: 'GC', y: 90 },
+                    { type: 'TA', y: 140 }
+                 ];
+                 
+                 const drawBase = (text, x, y, color) => {
+                     const rect = createSvgElement('rect', { x: x, y: y, width: 40, height: 20, rx: 5, fill: color });
+                     const txt = createSvgElement('text', { x: x + 20, y: y + 15, 'text-anchor': 'middle', fill: 'white', 'font-weight': 'bold'});
+                     txt.textContent = text;
+                     svg.appendChild(rect);
+                     svg.appendChild(txt);
+                 };
+
+                 const drawHBond = (x1, x2, y, count) => {
+                     for(let i=0; i<count; i++) {
+                         const offset = (i - (count-1)/2) * 6;
+                         const bond = createSvgElement('line', {
+                            x1: x1, y1: y + offset, x2: x2, y2: y + offset,
+                            stroke: colors.primary, 'stroke-width': 1, 'stroke-dasharray': '2 2',
+                            'class': 'h-bond'
+                         });
+                         svg.appendChild(bond);
+                     }
+                 };
+
+                pairs.forEach(pair => {
+                    drawBase(pair.type[0], 80, pair.y, colors.primary);
+                    drawBase(pair.type[1], 180, pair.y, colors.secondary);
+                    drawHBond(125, 175, pair.y + 10, pair.type.includes('G') ? 3 : 2);
+                });
+
+                // Phosphodiester bond
+                const pBond = createSvgElement('path', {
+                    d: 'M 100 60 Q 60 75, 100 90',
+                    stroke: colors.text, 'stroke-width': '2.5', fill: 'none'
+                });
+                svg.appendChild(pBond);
+                const pText = createSvgElement('text', { x: 30, y: 78, fill: colors.text, 'font-size': '10px' });
+                pText.textContent = 'Phosphodiester';
+                svg.appendChild(pText);
+                
+                // Animate H-bonds
+                const hBonds = svg.querySelectorAll('.h-bond');
+                let opacity = 1;
+                let direction = -1;
+                 setInterval(() => {
+                    opacity += direction * 0.1;
+                    if (opacity < 0.3 || opacity > 1) direction *= -1;
+                    hBonds.forEach(b => b.setAttribute('opacity', opacity));
+                }, 100);
+            }
+            
+            // 3. DNA to RNA Animation
+            function startDnaRnaAnimation() {
+                const svg = document.getElementById('dnaRnaSim');
+                if (!svg) return;
+                svg.innerHTML = '';
+
+                // Draw DNA template strand
+                const dnaTemplate = 'TACGGCATT';
+                for(let i = 0; i < dnaTemplate.length; i++) {
+                    const base = createSvgElement('rect', { x: 50 + i * 35, y: 100, width: 30, height: 20, rx: 5, fill: colors.primary});
+                    const txt = createSvgElement('text', { x: 65 + i * 35, y: 115, 'text-anchor': 'middle', fill: 'white'});
+                    txt.textContent = dnaTemplate[i];
+                    svg.appendChild(base);
+                    svg.appendChild(txt);
+                }
+                const templateLabel = createSvgElement('text', {x: 390, y: 115, 'font-size': '12px', 'font-style': 'italic', fill: colors.text});
+                templateLabel.textContent = "Mạch khuôn ADN";
+                svg.appendChild(templateLabel);
+
+
+                // RNA Polymerase
+                const polymerase = createSvgElement('ellipse', { cx: 50, cy: 110, rx: 30, ry: 40, fill: 'rgba(251, 146, 60, 0.5)'});
+                svg.appendChild(polymerase);
+                
+                // RNA strand
+                const rnaGroup = createSvgElement('g', {});
+                svg.appendChild(rnaGroup);
+
+                const complement = {'T': 'A', 'A': 'U', 'C':'G', 'G':'C'};
+                let progress = 0;
+                const animation = setInterval(() => {
+                    if (progress >= dnaTemplate.length) {
+                        // Move RNA away
+                        rnaGroup.setAttribute('transform', 'translate(0, 80)');
+                        rnaGroup.style.transition = 'transform 1s ease-out';
+                        polymerase.style.opacity = '0';
+                        polymerase.style.transition = 'opacity 1s';
+                        clearInterval(animation);
+                        return;
+                    }
+                    
+                    const dnaX = 50 + progress * 35;
+                    // Move polymerase
+                    polymerase.setAttribute('cx', dnaX + 15);
+                    
+                    // Add new RNA base
+                    const rnaBaseChar = complement[dnaTemplate[progress]];
+                    const rnaBase = createSvgElement('rect', { x: dnaX, y: 150, width: 30, height: 20, rx: 5, fill: colors.secondary });
+                    const rnaTxt = createSvgElement('text', { x: dnaX + 15, y: 165, 'text-anchor': 'middle', fill: 'white' });
+                    rnaTxt.textContent = rnaBaseChar;
+                    rnaGroup.appendChild(rnaBase);
+                    rnaGroup.appendChild(rnaTxt);
+
+                    progress++;
+                }, 800);
+            }
+            
+            // Start animation for the default tab
+            const initialTab = document.querySelector('.tab-content.active');
+            if (initialTab && initialTab.id === 'length') {
+                startGeneLengthAnimation();
+            }
+        });
+    </script>
+
+</body>
+</html>
+
+
